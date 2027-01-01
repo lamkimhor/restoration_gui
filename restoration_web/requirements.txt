@@ -1,0 +1,11 @@
+# Python packages for the server
+fastapi>=0.115
+uvicorn>=0.30
+numpy>=1.26
+scipy>=1.11
+# only for precompute_all.py
+pandas>=2.1
+# only for the tests (pytest)
+pytest
+networkx>=3.2
+httpx>=0.27

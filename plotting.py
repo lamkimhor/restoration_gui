@@ -241,18 +241,28 @@ def draw_network(res: dict, view: str = "restored", candidates=()):
 
 
 def voltage_profile(res: dict, show=("base", "faulted", "restored")):
-    """Voltage at every bus. Dead buses (V = 0) are left as gaps.
+    """Voltage at every bus. Dead buses (V = 0) have no point: a dotted line crosses them.
 
-    The curve is also cut between branches, because bus 18 and bus 19 (for example) are not neighbours.
+    The points are joined in bus-number order, also from one branch to the next (18 to 19, 22 to 23,
+    25 to 26). Those three joins are only a visual guide: the two buses are not neighbours.
     """
     branches = [("Main feeder", 1, 18), ("19–22", 19, 22), ("23–25", 23, 25), ("26–33", 26, 33)]
-    buses = [b for _, first, last in branches for b in [*range(first, last + 1), None]]
+    buses = list(range(1, net.N_BUS + 1))
     names = {"base": ("V_base", "Base case"), "faulted": ("V_fault", "After fault"),
              "restored": ("V_rest", "After restoration")}
     fig = go.Figure()
+    dotted_in_legend = False
     for key in show:
         var, label = names[key]
-        y = [res[var][b - 1] if b and res[var][b - 1] > 0 else None for b in buses]
+        live = [b for b in buses if res[var][b - 1] > 0]
+        for a, b in zip(live, live[1:]):   # a and b: one live bus and the next live bus
+            if b - a > 1:                  # there are dead buses between them
+                fig.add_trace(go.Scatter(x=[a, b], y=[res[var][a - 1], res[var][b - 1]], mode="lines",
+                                         name="No supply between these buses", hoverinfo="skip",
+                                         showlegend=not dotted_in_legend, legendrank=2000,
+                                         line=dict(color=SERIES[key], width=2, dash="dot")))
+                dotted_in_legend = True
+        y = [res[var][b - 1] if res[var][b - 1] > 0 else None for b in buses]
         fig.add_trace(go.Scatter(x=buses, y=y, name=label, mode="lines+markers", connectgaps=False,
                                  line=dict(color=SERIES[key], width=2),
                                  marker=dict(size=8, color=SERIES[key], line=dict(color="white", width=2)),
