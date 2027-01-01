@@ -69,13 +69,13 @@ Other useful commands:
 If you already installed the packages, run `pip install plotly` once, because the new charts use Plotly.
 
 
-- **Sidebar:** pick the faulted line (any of the 32 lines) and the shedding mode. You can also see the assumptions there.
-- **Metric cards:** $P_\text{out}$, $P_\text{served}$, the load restored, $P_\text{shed}$, $V_\text{min}$ (with its bus), and $P_\text{loss}$ in the base case, after the fault and after restoration.
-- **Network diagram:** base, faulted or restored view. Green buses are energized, red buses are dead and orange buses are shed. A closed tie is a thick green line, an open tie is a dashed line, and a line that was opened is dotted.
+- **Sidebar:** pick the faulted line (any of the 32 lines). The shedding mode and the assumptions are under *Advanced settings*. You can also click the switch in the middle of a line on the diagram, or tick a row in the *All faults* tab.
+- **Result summary:** the outcome (fully restored, partly restored or cannot be restored), $P_\text{served}$, and one bar that splits the total load into never lost, restored and shed. Beside it: $P_\text{out}$, $V_\text{min}$ (with its bus), $P_\text{loss}$ and the number of switching operations.
+- **Network diagram:** base, faulted or restored view. Green buses are energized, hollow red buses are dead and yellow buses are shed. A closed tie is a thick green line, an open tie is a dashed line, and a line that was opened is dotted.
 - **Step panels:** the dead zone, the candidate ties, the switching plan and the FBS voltage-floor iterations.
 - **Voltage profile:** the base, faulted and restored curves, with the 0.90 p.u. limit.
 - **Compare all 32 faults:** a summary table you can download as CSV.
-- **Presentation mode:** a toggle in the sidebar. *Next ▶* goes through base case → fault → candidate ties → switching plan → FBS check.
+- **Presentation mode:** a toggle in the sidebar. *Next* goes through base case → fault → candidate ties → switching plan → FBS check.
 - **Tabs:** Network, Method steps, Voltage profile, All faults, and Compare with MATLAB.
 
 ## Python for a MATLAB user
