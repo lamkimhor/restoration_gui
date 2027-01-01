@@ -1,0 +1,14 @@
+# Tells Render (render.com) how to run the React app. Streamlit does not use this file.
+services:
+  - type: web
+    name: service-restoration
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: restoration_web/server
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/network
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.4
