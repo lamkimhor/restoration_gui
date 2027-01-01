@@ -9,6 +9,7 @@ import VoltageTab from "./VoltageTab.jsx";
 import FaultsTab from "./FaultsTab.jsx";
 import MatlabTab from "./MatlabTab.jsx";
 import Presentation from "./Presentation.jsx";
+import FaultPicker from "./FaultPicker.jsx";
 
 const TABS = { network: "Network", method: "Method", voltage: "Voltage", faults: "All faults", matlab: "MATLAB check" };
 
@@ -42,7 +43,8 @@ export default function App() {
   const ready = network.data && fault.data;
 
   if (tab === "present" && ready) {
-    return <Presentation key={line} net={network.data} res={fault.data} onClose={() => go({ tab: "network" })} />;
+    return <Presentation net={network.data} res={fault.data} line={line} onPick={(id) => go({ line: id })}
+      onClose={() => go({ tab: "network" })} />;
   }
 
   return (
@@ -55,7 +57,7 @@ export default function App() {
           </div>
           {network.data && (
             <div className="controls">
-              <FaultPicker lines={network.data.lines.filter((l) => !l.tie)} line={line} onPick={(id) => go({ line: id })} />
+              <FaultPicker net={network.data} line={line} onPick={(id) => go({ line: id })} />
               <label className="field">
                 Load shedding
                 <select id="shedding" value={partial ? "partial" : "whole"}
@@ -99,24 +101,5 @@ export default function App() {
         )}
       </main>
     </>
-  );
-}
-
-// The box with all 32 lines, and the arrows to go to the line before or after
-function FaultPicker({ lines, line, onPick }) {
-  const ids = lines.map((l) => l.id);
-  const at = ids.indexOf(line);
-  return (
-    <div className="field">
-      <label htmlFor="fault-line">Faulted line</label>
-      <div className="picker">
-        <button aria-label="Previous line" disabled={at <= 0} onClick={() => onPick(ids[at - 1])}>‹</button>
-        <select id="fault-line" value={at < 0 ? "" : line} onChange={(e) => onPick(e.target.value)}>
-          {at < 0 && <option value="">Choose</option>}
-          {ids.map((id) => <option key={id} value={id}>{lineName(id)}</option>)}
-        </select>
-        <button aria-label="Next line" disabled={at === ids.length - 1} onClick={() => onPick(ids[at + 1])}>›</button>
-      </div>
-    </div>
   );
 }

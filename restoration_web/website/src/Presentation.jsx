@@ -1,21 +1,23 @@
 // Presentation mode: the method one step at a time, large enough for a projector.
-// Use the buttons, or the arrow keys and Esc on the keyboard.
+// Use the buttons, or the arrow keys and Esc on the keyboard. The fault can be changed at any step.
 import { useEffect, useState } from "react";
 import Diagram from "./Diagram.jsx";
 import Sequence from "./Sequence.jsx";
 import VoltageChart from "./VoltageChart.jsx";
+import FaultPicker from "./FaultPicker.jsx";
 import { LoadBar } from "./Summary.jsx";
 import { Rounds } from "./MethodTab.jsx";
 import { busCount, kW, lineList, lineName, volts } from "./format.jsx";
 
 const STEPS = ["Normal operation", "Fault and dead zone", "Candidate ties", "Switching plan", "Voltage check"];
 
-export default function Presentation({ net, res, onClose }) {
+export default function Presentation({ net, res, line, onPick, onClose }) {
   const [step, setStep] = useState(0);
   const last = STEPS.length - 1;
 
   useEffect(() => {
     const onKey = (e) => {
+      if (e.target.tagName === "SELECT") return; // these keys belong to the fault box now
       if (e.key === "ArrowRight" || e.key === "PageDown") setStep((s) => Math.min(s + 1, last));
       if (e.key === "ArrowLeft" || e.key === "PageUp") setStep((s) => Math.max(s - 1, 0));
       if (e.key === "Escape") onClose();
@@ -51,19 +53,20 @@ export default function Presentation({ net, res, onClose }) {
               <li key={name}><button aria-current={i === step ? "step" : undefined} className={i < step ? "done" : ""} onClick={() => setStep(i)}>{name}</button></li>
             ))}
           </ol>
+          <FaultPicker net={net} line={line} onPick={onPick} releaseKeys />
           <button className="present" onClick={onClose}>Close</button>
         </div>
       </header>
       <main className="wrap">
         <div className="say">
-          <div><h1>{STEPS[step]}</h1><p aria-live="polite">{text}</p></div>
+          <div><h1>{step === 0 ? STEPS[0] : `Fault ${lineName(res.id)}: ${STEPS[step].toLowerCase()}`}</h1><p aria-live="polite">{text}</p></div>
           <div className="moves">
             <button className="plain" disabled={step === 0} onClick={() => setStep(step - 1)}>Back</button>
             <button className="main" disabled={step === last} onClick={() => setStep(step + 1)}>Next</button>
           </div>
         </div>
         <div className={step >= 3 ? "split" : ""}>
-          <section><Diagram net={net} res={res} view={view} candidates={step === 2 ? res.candidate_ties : []} /></section>
+          <section><Diagram net={net} res={res} view={view} candidates={step === 2 ? res.candidate_ties : []} onPick={onPick} /></section>
           {step === 3 && <aside><h2>Switching sequence</h2><Sequence res={res} /></aside>}
           {step === 4 && <aside><h2>Load</h2><LoadBar total={net.total_kw} outcome={res.outcome} /><h2>Rounds</h2><Rounds net={net} res={res} /></aside>}
         </div>

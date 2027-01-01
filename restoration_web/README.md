@@ -40,6 +40,7 @@ If you know MATLAB App Designer: React is the app window, and the server is the 
 | `server/precompute_partial.py` | Saves the 32 results for partial load shedding |
 | `server/results/` | Saved results: `python` (whole bus), `partial`, `matlab` |
 | `website/src/App.jsx` | The page: header, result and tabs |
+| `website/src/FaultPicker.jsx` | The box that changes the faulted line |
 | `website/src/Diagram.jsx` | The network diagram |
 | `website/src/VoltageChart.jsx` | The voltage profile |
 | `website/src/*Tab.jsx` | One file for each tab |

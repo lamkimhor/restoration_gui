@@ -19,9 +19,11 @@ export default function Summary({ net, res }) {
   return (
     <section className="summary">
       <div className="result">
-        <h1>Fault {lineName(res.id)} {VERDICT[res.verdict]}</h1>
-        <p>{reasons.join(", and ") || "Every bus has power again"}</p>
-        <LoadBar total={net.total_kw} outcome={o} />
+        <div>
+          <h1>Fault {lineName(res.id)} {VERDICT[res.verdict]}</h1>
+          <p>{reasons.join(", and ") || "Every bus has power again"}</p>
+        </div>
+        <div className="where"><LoadBar total={net.total_kw} outcome={o} /></div>
       </div>
       <dl className="figures">
         <Figure name={<>Load served <Sym v="P" sub="served" /></>} value={res.P_served.toFixed(0)} unit="kW"
