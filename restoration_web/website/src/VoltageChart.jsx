@@ -1,9 +1,10 @@
-// The voltage at every bus, drawn as SVG. Buses without supply are left out (a gap in the curve).
+// The voltage at every bus, drawn as SVG. Each curve is one connected line from bus 1 to
+// bus 33. Where buses have no supply, a dotted line joins the live buses on both sides.
 import { useState } from "react";
 import { volts } from "./format.jsx";
 
 const CURVES = { base: "Normal", faulted: "After the fault", restored: "Restored" };
-// Bus 18 and bus 19 are not neighbours, so each branch has its own curve
+// The names above the chart: bus 18 and bus 19 (for example) are on different branches
 const BRANCHES = [["Main feeder", 1, 18], ["19–22", 19, 22], ["23–25", 23, 25], ["26–33", 26, 33]];
 const W = 1120, H = 430, LEFT = 62, RIGHT = 20, TOP = 34, BOTTOM = 48;
 const buses = Array.from({ length: 33 }, (_, i) => i + 1);
@@ -19,13 +20,15 @@ export default function VoltageChart({ net, res, show = ["base", "faulted", "res
   const ticks = [];
   for (let v = 1; v >= bottom - 1e-9; v -= 0.02) ticks.push(v);
 
-  const path = (curve) => BRANCHES.map(([, first, last]) => {
-    let d = "", pen = "M";
-    for (let b = first; b <= last; b++) {
-      if (V(curve, b) > 0) { d += `${pen}${x(b).toFixed(1)} ${y(V(curve, b)).toFixed(1)}`; pen = "L"; } else pen = "M";
-    }
-    return d;
-  }).join("");
+  // Join the live buses in order. solid = the next bus is also live, dotted = dead buses in between
+  const join = (curve, dotted) => {
+    const live = buses.filter((b) => V(curve, b) > 0);
+    return live.slice(1).map((b, i) => [live[i], b])
+      .filter(([from, to]) => (to - from > 1) === dotted)
+      .map(([from, to]) => `M${x(from).toFixed(1)} ${y(V(curve, from)).toFixed(1)}L${x(to).toFixed(1)} ${y(V(curve, to)).toFixed(1)}`)
+      .join("");
+  };
+  const hasDotted = show.some((c) => join(c, true));
 
   const markMin = show.includes("restored") && res.verdict !== "none";
   return (
@@ -33,6 +36,7 @@ export default function VoltageChart({ net, res, show = ["base", "faulted", "res
       <ul className="legend">
         {show.map((c) => <li key={c}><svg width="30" height="12"><path className={`curve ${c}`} d="M1 6H29" /></svg>{CURVES[c]}</li>)}
         <li><svg width="30" height="12"><path className="limit" d="M1 6H29" /></svg>Lower limit {net.V_limit.toFixed(2)} p.u.</li>
+        {hasDotted && <li><svg width="30" height="12"><path className="curve dotted faulted" d="M1 6H29" /></svg>No supply between these buses</li>}
       </ul>
       <div className="scroller">
         <div className="plot">
@@ -49,7 +53,8 @@ export default function VoltageChart({ net, res, show = ["base", "faulted", "res
             <text className="tick" transform={`translate(14 ${(TOP + H - BOTTOM) / 2}) rotate(-90)`}><tspan fontStyle="italic">V</tspan> (p.u.)</text>
             {at && <path className="cursor" d={`M${x(at)} ${TOP}V${H - BOTTOM}`} />}
             <path className="limit" d={`M${LEFT} ${y(net.V_limit)}H${W - RIGHT}`} />
-            {show.map((c) => <path key={c} className={`curve ${c}`} d={path(c)} />)}
+            {show.map((c) => <path key={c} className={`curve ${c}`} d={join(c, false)} />)}
+            {show.map((c) => <path key={c} className={`curve dotted ${c}`} d={join(c, true)} />)}
             {show.map((c) => buses.filter((b) => V(c, b) > 0).map((b) => <circle key={c + b} className={`point ${c}`} cx={x(b)} cy={y(V(c, b))} r="4" />))}
             {markMin && <circle className="lowest" cx={x(res.V_min_bus)} cy={y(res.V_min)} r="9" />}
             {buses.map((b) => <rect key={b} className="target" x={x(b - 0.5)} y={TOP} width={x(2) - x(1)} height={H - TOP - BOTTOM} onMouseEnter={() => setAt(b)} onClick={() => setAt(b)} />)}

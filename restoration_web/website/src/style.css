@@ -140,7 +140,8 @@ summary { cursor: pointer; font-weight: 600; padding-block: 6px; }
 .plan { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 12px 0; } .plan dt { color: var(--soft); } .plan dd { margin: 0; font-weight: 600; }
 
 /* voltage chart */
-.curve { fill: none; stroke-width: 2.5; }
+.curve { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.curve.dotted { stroke-width: 2; stroke-dasharray: 1 6; }
 .curve.base { stroke: var(--base); } .curve.faulted { stroke: var(--faulted); } .curve.restored { stroke: var(--restored); background: none; }
 .point { stroke: #fff; stroke-width: 1.5; } .point.base { fill: var(--base); } .point.faulted { fill: var(--faulted); } .point.restored { fill: var(--restored); }
 .lowest { fill: none; stroke: var(--ink); stroke-width: 2; }
