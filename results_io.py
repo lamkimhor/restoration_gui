@@ -20,7 +20,7 @@ import network33 as net
 
 REQUIRED = ["V_base", "V_fault", "V_rest", "closed_ties", "opened_lines", "shed_buses", "P_served", "P_loss"]
 OPTIONAL = ["fault", "dead_buses", "unserved_buses", "P_out", "P_shed", "shed_kw", "P_loss_fault", "P_loss_base",
-            "v_floor_rounds", "engine", "is_fake"]
+            "v_floor_rounds", "engine", "is_sample"]
 
 
 # ----------------------------------------------------------------- helpers
@@ -62,7 +62,7 @@ def normalize(raw: dict, name: str = "") -> dict:
         "shed_buses": _buses(raw["shed_buses"]),
         "P_served": _scalar(raw["P_served"]),
         "P_loss": _scalar(raw["P_loss"]),
-        "is_fake": bool(_scalar(raw["is_fake"])) if "is_fake" in raw else False,
+        "is_sample": bool(_scalar(raw["is_sample"])) if "is_sample" in raw else False,
         "warnings": [],
     }
     for key in ("V_base", "V_fault", "V_rest"):

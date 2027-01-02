@@ -287,7 +287,7 @@ def restore_fault(f: int, t: int, whole_bus: bool = WHOLE_BUS_SHED) -> dict:
         "P_served": P_served, "P_shed": P_shed,
         "P_loss": P_loss, "P_loss_fault": P_loss_fault, "P_loss_base": P_loss_base,
         "V_min": float(V_rest[i]), "V_min_bus": int(i + 1),
-        "v_floor_rounds": rounds, "is_fake": False, "warnings": messages,
+        "v_floor_rounds": rounds, "is_sample": False, "warnings": messages,
         "solve_time_s": time.perf_counter() - t0,
     }
 
